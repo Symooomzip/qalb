@@ -1,0 +1,7 @@
+# to train again; tested with Python 3.13, PyTorch 2.14 and scikit-learn 1.10
+torch
+numpy
+scipy
+pandas
+scikit-learn
+joblib
