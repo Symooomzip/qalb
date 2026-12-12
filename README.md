@@ -136,6 +136,10 @@ The room does not know the right answers, the pages do the marking: fine between
 - Heart and vessels: Human Reference Atlas 3D Reference Organs (female heart v1.3, blood vasculature), HuBMAP, [CC BY 4.0](https://humanatlas.io/3d-reference-library), simplified and recoloured
 - Fonts: Rakkas and Readex Pro, SIL Open Font License
 
+## Licence
+
+The code and the trained network are under the [MIT licence](LICENSE): use them freely, keep the copyright notice. The ECGs, the 3D heart and the fonts keep their own licences, listed above.
+
 ## Run it
 
 ```bash

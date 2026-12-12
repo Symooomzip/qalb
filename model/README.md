@@ -77,3 +77,7 @@ Trained on 17,418 ECGs of PTB-XL (Germany). Tested once on 2,198 others, then on
 ## Where it comes from
 
 The weights were learned from [PTB-XL 1.0.3](https://physionet.org/content/ptb-xl/1.0.3/) by Wagner et al., PhysioNet, CC BY 4.0. Please cite PTB-XL if you use them. The full story is in the [main README](../README.md).
+
+## Licence
+
+[MIT](../LICENSE), like the code. The ECGs of PTB-XL keep their own licence, CC BY 4.0.

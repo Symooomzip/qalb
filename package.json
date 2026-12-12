@@ -2,6 +2,7 @@
   "name": "qalb",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Learn to read an ECG on real patients, with 3D hearts, a small AI and a live duel between friends.",
   "type": "module",
   "scripts": {
