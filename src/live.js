@@ -10,7 +10,7 @@ const tab = () => sessionStorage, device = () => localStorage;
 
 export async function makeLive(root, ecgs) {
   const [cases, ai] = await Promise.all([load(), loadAI()]), board = makeBoard(root, ecgs);
-  let code, me, socket, room, deck, seen, shown, loading, readings, clock, tries = 0, retry;
+  let code, me, socket, room, said, deck, seen, shown, loading, readings, clock, tries = 0, retry;
   const $ = (s) => root.querySelector(s), send = (m) => { if (socket?.readyState === 1) socket.send(JSON.stringify(m)); };
 
   function open(next) {
@@ -19,7 +19,7 @@ export async function makeLive(root, ecgs) {
     code = next; me = code && JSON.parse(memory(tab, `qalb-${code}`) ?? "null");
     me ? connect() : door();
   }
-  function leave() { clearTimeout(retry); clearInterval(clock); const old = socket; socket = room = seen = shown = deck = null; readings = []; old?.close(); }
+  function leave() { clearTimeout(retry); clearInterval(clock); const old = socket; socket = room = said = seen = shown = deck = null; readings = []; old?.close(); }
 
   // 1. the name
   function door(why) {
@@ -64,6 +64,7 @@ export async function makeLive(root, ecgs) {
       if (seen !== step) { seen = step; loading = question(step); }
       if (!(await loading) || seen !== step || shown !== key) return;
       if (room.phase === "show") { if (fresh || !$(".side.done")) await verdict(key); if (shown === key) waiting(); } else if (room.sent[room.you]) sent();
+      else if (said?.step === step) send({ t: "answer", round: room.round, value: said.value });      // the line dropped before it arrived
     }
     note(friend() && !friend().here ? L.lost(friend().name) : "");
   }
@@ -80,7 +81,7 @@ export async function makeLive(root, ecgs) {
     const { ecg, answer } = await board.ask(i, cases[i], { head: `${scores(players(round), round)}<h1 class="ask">${D.ask}</h1><p class="clock" role="timer"><i></i><span></span></p>`, pass: D.free });
     if (seen !== step) return false; tick(); const reading = ai.read(ecg); question.reading = reading;
     if (room.mine !== null && room.phase === "ask") { const b = root.querySelector(`[data-answer="${room.mine}"]`); b.click(); }        // reloaded after answering
-    answer.then((value) => { if (seen !== step || room.phase !== "ask") return; if (room.mine === null) send({ t: "answer", round, value }); sent(); });
+    answer.then((value) => { if (seen !== step || room.phase !== "ask") return; said = { step, value }; if (room.mine === null) send({ t: "answer", round, value }); sent(); });
     return true;
   }
   const sent = () => { const t = $(".ask"); if (t && room.phase === "ask") t.textContent = L.sent(friend().name); };
@@ -96,19 +97,21 @@ export async function makeLive(root, ecgs) {
     if (memory(tab, "qalb-noted") !== noted) { memory(tab, "qalb-noted", noted); remember(i, q.truth, said ?? "", true); }
     $(".ask").textContent = right.length ? L.right(list(right)) : L.nobody; $(".scores-bar").outerHTML = scores(all, round);
     const side = board.explain(`<h2 tabindex="-1">${T.train.shows(HEARTS[q.truth].a)}</h2>${cards(all, round)}`, `<button class="main">${round + 1 < ROUNDS ? D.next : D.result}</button>`);
-    side.querySelector(".lesson").insertAdjacentHTML("afterend", ai.scale(readings[round])); side.querySelector(".main").addEventListener("click", () => send({ t: "next", round }));
+    side.querySelector(".lesson").insertAdjacentHTML("afterend", ai.scale(readings[round])); side.querySelector(".main").addEventListener("click", (e) => { hold(e.target); send({ t: "next", round }); });
   }
-  function waiting() { const b = $(".side .main"); if (b && room.ready[room.you]) { b.disabled = true; b.textContent = L.wait2(friend().name); } }
+  // the button answers the finger at once; the room confirms, or gives it back if the line dropped
+  const hold = (b, on = true) => { b.dataset.text ??= b.textContent; b.disabled = on; b.textContent = on ? L.wait2(friend().name) : b.dataset.text; };
+  function waiting() { const b = $(".side .main"); if (b) hold(b, room.ready[room.you]); }
 
   function end() {
     const all = players(ROUNDS), top = Math.max(...all.map(total)), first = all.filter((a) => total(a) === top), missed = all[0].log.filter((l) => l.p < 1).length;
     root.innerHTML = `<div class="final"><h1>${first.length > 1 ? L.tie : first[0].kind === "you" ? L.win : first[0].kind === "ai" ? D.lose : L.wins(first[0].name)}</h1>${table(all, room.deck.map((i) => cases[i].truth))}
       <p class="asked" hidden></p><div class="go"><button class="main">${L.again}</button><a href="#live">${L.fresh}</a>${missed ? `<a href="#train">${D.work(missed)}</a>` : ""}</div></div>`;
-    $("button").addEventListener("click", () => send({ t: "again", deck: duelCases(cases, ROUNDS) })); scrollTo(0, 0);
+    $("button").addEventListener("click", (e) => { hold(e.target); send({ t: "again", deck: duelCases(cases, ROUNDS) }); }); scrollTo(0, 0);
   }
   function again() {
     const b = $(".final button"), a = $(".asked"); if (!b) return;
-    if (room.ready[room.you]) { b.disabled = true; b.textContent = L.wait2(friend().name); } else if (room.ready[1 - room.you]) { a.hidden = false; a.innerHTML = `<mark>${L.asked(friendName())}</mark>`; }
+    hold(b, room.ready[room.you]); a.hidden = true; if (!room.ready[room.you] && room.ready[1 - room.you]) { a.hidden = false; a.innerHTML = `<mark>${L.asked(friendName())}</mark>`; }
   }
   addEventListener("pagehide", () => socket?.close());                  // tell the friend at once; onclose reconnects if the page comes back
   document.addEventListener("visibilitychange", () => { if (!document.hidden && socket?.readyState === 3) { clearTimeout(retry); connect(); } });

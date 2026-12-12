@@ -24,13 +24,15 @@ try {
   for (let r = 0; r < 6; r++) {
     await Promise.all([A, B].map((p) => p.until(asking(r + 1))));
     if (r === 0) { const same = await Promise.all([A, B].map((p) => p.js("document.querySelector('#live .sheet .ink').getAttribute('d')"))); ok("both see the same ECG", same[0] === same[1]); await A.shot("ask"); await B.shot("ask"); }
-    await A.js(click("[data-answer=normal]")); await sleep(500);
+    if (r === 4) { await A.js(`dispatchEvent(new Event('pagehide')); ${click("[data-answer=normal]")}`); await sleep(2500); }        // the line drops just before the click
+    else await A.js(click("[data-answer=normal]")); await sleep(500);
     if (r === 0) { await A.shot("sent"); ok("the friend cannot see the answer yet", !(await B.js("!!document.querySelector('#live .side.done')"))); }
     if (r === 1) { await A.js("location.reload()"); await sleep(500); await A.until("document.querySelector('#live .chosen')"); ok("a reload keeps the place and the answer", true); }
     if (r === 2) { await B.js("location.hash='truth'"); await sleep(400); await B.js(`location.hash='${link.slice(1)}'`); await sleep(400); ok("the duel survives a visit to another page", await B.js(asking(3))); }
     await B.js(click(r === 3 ? ".pass" : "[data-answer=mi]"));
     await Promise.all([A, B].map((p) => p.until("document.querySelector('#live .side.done .card')")));
     if (r === 0) { await sleep(1200); await A.shot("shown"); await B.shot("shown"); }
+    if (r === 4) ok("an answer given while the line is down still arrives", !/Too slow|Trop lent|فات الوقت/.test(await B.js("document.querySelector('#live .card[data-kind=friend]').innerText")));
     const s = await Promise.all([A, B].map((p) => p.js("[...document.querySelectorAll('#live .player b')].map(b=>b.innerText)"))); ok(`round ${r + 1}: same scores on both sides ${s[0]}`, s[0][0] === s[1][1] && s[0][1] === s[1][0] && s[0][2] === s[1][2]);
     await A.js(click(".side .main")); await sleep(250); if (r === 0) ok("the next ECG waits for both", await A.js("document.querySelector('#live .side .main').disabled")); await B.js(click(".side .main"));
   }
