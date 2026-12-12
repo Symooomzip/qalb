@@ -1,0 +1,98 @@
+{
+ "ecgs": 2198,
+ "patients": 1904,
+ "network": {
+  "mean_ap": 0.9057,
+  "interval": [
+   0.883,
+   0.9259
+  ],
+  "ap": {
+   "normal": 0.9298,
+   "afib": 0.9232,
+   "lbbb": 0.9312,
+   "rbbb": 0.8946,
+   "mi": 0.85
+  },
+  "auc": {
+   "normal": 0.951,
+   "afib": 0.9813,
+   "lbbb": 0.9983,
+   "rbbb": 0.9977,
+   "mi": 0.9342
+  }
+ },
+ "simple": {
+  "mean_ap": 0.8842,
+  "interval": [
+   0.8529,
+   0.9119
+  ],
+  "ap": {
+   "normal": 0.9165,
+   "afib": 0.9139,
+   "lbbb": 0.8638,
+   "rbbb": 0.9046,
+   "mi": 0.8223
+  },
+  "auc": {
+   "normal": 0.9429,
+   "afib": 0.989,
+   "lbbb": 0.9976,
+   "rbbb": 0.9978,
+   "mi": 0.9249
+  }
+ },
+ "difference_interval": [
+  0.0014,
+  0.0426
+ ],
+ "answers": {
+  "normal": {
+   "cases": 963,
+   "yes": 768,
+   "yes_right": 0.9115,
+   "cases_found": 0.7269,
+   "cases_not_sure": 0.2357,
+   "cases_missed": 0.0374,
+   "not_sure": 0.2025
+  },
+  "afib": {
+   "cases": 152,
+   "yes": 148,
+   "yes_right": 0.8986,
+   "cases_found": 0.875,
+   "cases_not_sure": 0.0592,
+   "cases_missed": 0.0658,
+   "not_sure": 0.0191
+  },
+  "lbbb": {
+   "cases": 54,
+   "yes": 48,
+   "yes_right": 0.8958,
+   "cases_found": 0.7963,
+   "cases_not_sure": 0.2037,
+   "cases_missed": 0.0,
+   "not_sure": 0.02
+  },
+  "rbbb": {
+   "cases": 54,
+   "yes": 32,
+   "yes_right": 0.8438,
+   "cases_found": 0.5,
+   "cases_not_sure": 0.4815,
+   "cases_missed": 0.0185,
+   "not_sure": 0.0196
+  },
+  "mi": {
+   "cases": 550,
+   "yes": 321,
+   "yes_right": 0.9003,
+   "cases_found": 0.5255,
+   "cases_not_sure": 0.4309,
+   "cases_missed": 0.0436,
+   "not_sure": 0.3267
+  }
+ },
+ "ecgs_with_a_not_sure": 0.4613
+}
