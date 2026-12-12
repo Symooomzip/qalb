@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qalb, learn to read an ECG</title>
+  <meta name="description" content="Learn to read an ECG on 500 real patients, with a 3D heart that shows what is going on. Then play against an AI, or a friend. In English, French and Arabic.">
+  <meta name="theme-color" content="#f7c8cd">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Qalb, learn to read an ECG">
+  <meta property="og:description" content="500 real ECGs, 3D hearts that beat in time with them, and a duel against an AI or a friend.">
+  <meta property="og:image" content="SITE_ADDRESS/preview.jpg">
+  <meta property="og:url" content="SITE_ADDRESS/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script>
+    // another page or another language than the one written below: wait for it, rather than show the wrong one first
+    try { if (location.hash.length > 1 || /lang=(fr|ar)/.test(location.search) || (localStorage.getItem("qalb-lang") ?? "en") !== "en") document.documentElement.classList.add("wait"); } catch {}
+  </script>
+</head>
+<body data-view="hearts">
+  <nav>
+    <div class="start"><a class="brand" href="#hearts" data-label="home" aria-label="Qalb, home"><span lang="ar" dir="rtl">قلب</span> <span class="latin">Qalb</span></a>
+      <label class="lang"><span aria-hidden="true">EN</span><select data-label="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option></select></label></div>
+    <div class="links"><a href="#hearts" data-to="hearts" data-t="hearts">Hearts</a><a href="#train" data-to="train" data-t="train">Training</a><a href="#duel" data-to="duel" data-t="duel">Duel</a><a href="#truth" data-to="truth" data-t="truth">Mistakes</a></div>
+  </nav>
+
+  <main id="hearts" class="view">
+    <canvas id="stage" role="img" data-label="stage" aria-label="A 3D human heart beating in time with the ECG line drawn behind it. Drag to turn it."></canvas>
+    <header>
+      <h1><span class="ar" lang="ar" dir="rtl">قلب سليم</span><span class="full">A healthy heart</span></h1>
+      <p class="story">Learn to read an ECG on real patients. First, a healthy heart: the spark starts at the top, waits a moment, then runs down both sides at once.</p>
+      <a class="main" href="#train" data-t="start">Start training</a>
+    </header>
+    <p class="now" aria-hidden="true"></p>
+    <footer>
+      <p class="who"></p>
+      <div class="speeds" role="group" data-label="speed" aria-label="Speed">
+        <button data-speed="1" data-t="real">Real speed</button><button data-speed="0.12" data-t="slow">Slow motion</button><button data-speed="0" data-t="pause">Pause</button>
+      </div>
+      <div class="picker" role="group" data-label="choose" aria-label="Choose a heart"></div>
+    </footer>
+  </main>
+  <main id="train" class="view board" hidden></main>
+  <main id="duel" class="view board" hidden></main>
+  <main id="live" class="view board" hidden></main>
+  <main id="truth" class="view" hidden></main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
